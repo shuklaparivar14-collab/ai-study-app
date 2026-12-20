@@ -1,324 +1,317 @@
 
 import 'package:material_ui/material_ui.dart';
 
-import 'screens/ai_whiteboard_screen.dart';
-
-void main() {
-  runApp(const AALearningApp());
-}
-
-class AALearningApp extends StatelessWidget {
-  const AALearningApp({super.key});
+class AIWhiteboardScreen extends StatefulWidget {
+  const AIWhiteboardScreen({super.key});
 
   @override
-  Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      title: 'AA Learning',
-      theme: ThemeData(
-        useMaterial3: true,
-        scaffoldBackgroundColor: const Color(0xFFF7F7FC),
-        colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color(0xFF6657E8),
-        ),
-      ),
-      home: const DashboardScreen(),
-    );
-  }
+  State<AIWhiteboardScreen> createState() =>
+      _AIWhiteboardScreenState();
 }
 
-class DashboardScreen extends StatelessWidget {
-  const DashboardScreen({super.key});
+class _AIWhiteboardScreenState
+    extends State<AIWhiteboardScreen> {
+  final List<_Stroke> _strokes = [];
+  final List<_Stroke> _redoStack = [];
 
-  void _openWhiteboard(BuildContext context) {
-    Navigator.push(
-      context,
-      MaterialPageRoute(
-        builder: (context) => const AIWhiteboardScreen(),
-      ),
-    );
+  _Stroke? _activeStroke;
+
+  Color _selectedColor = Colors.black;
+ final double _strokeWidth = 5.0;
+  bool _isEraser = false;
+
+  void _startDrawing(DragStartDetails details) {
+    setState(() {
+      _activeStroke = _Stroke(
+        points: [details.localPosition],
+        color: _isEraser ? Colors.white : _selectedColor,
+        width: _isEraser ? 22 : _strokeWidth,
+      );
+    });
+  }
+
+  void _continueDrawing(DragUpdateDetails details) {
+    if (_activeStroke == null) return;
+
+    setState(() {
+      _activeStroke!.points.add(details.localPosition);
+    });
+  }
+
+  void _finishDrawing(DragEndDetails details) {
+    if (_activeStroke == null) return;
+
+    setState(() {
+      _strokes.add(_activeStroke!);
+      _activeStroke = null;
+      _redoStack.clear();
+    });
+  }
+
+  void _undo() {
+    if (_strokes.isEmpty) return;
+
+    setState(() {
+      _redoStack.add(_strokes.removeLast());
+    });
+  }
+
+  void _redo() {
+    if (_redoStack.isEmpty) return;
+
+    setState(() {
+      _strokes.add(_redoStack.removeLast());
+    });
+  }
+
+  void _clearBoard() {
+    setState(() {
+      _strokes.clear();
+      _redoStack.clear();
+      _activeStroke = null;
+    });
+  }
+
+  void _selectColor(Color color) {
+    setState(() {
+      _selectedColor = color;
+      _isEraser = false;
+    });
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: SafeArea(
-        child: SingleChildScrollView(
-          padding: const EdgeInsets.all(20),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                children: [
-                  const Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        'AA LEARNING',
-                        style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.bold,
-                          letterSpacing: 2,
-                          color: Color(0xFF6657E8),
-                        ),
-                      ),
-                      SizedBox(height: 5),
-                      Text(
-                        'Welcome back.',
-                        style: TextStyle(
-                          fontSize: 27,
-                          fontWeight: FontWeight.bold,
-                        ),
-                      ),
-                    ],
-                  ),
-                  const CircleAvatar(
-                    radius: 25,
-                    backgroundColor: Color(0xFFEAE7FF),
-                    child: Icon(
-                      Icons.person_outline,
-                      color: Color(0xFF6657E8),
-                      size: 30,
-                    ),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 8),
-
-              const Text(
-                'Your Entire Learning Universe.',
-                style: TextStyle(
-                  fontSize: 15,
-                  color: Colors.black54,
-                ),
-              ),
-
-              const SizedBox(height: 25),
-
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.all(22),
-                decoration: BoxDecoration(
-                  gradient: const LinearGradient(
-                    colors: [
-                      Color(0xFF5546D8),
-                      Color(0xFF9472F0),
-                    ],
-                  ),
-                  borderRadius: BorderRadius.circular(24),
-                ),
-                child: const Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Icon(
-                      Icons.auto_awesome,
-                      color: Colors.white,
-                      size: 35,
-                    ),
-                    SizedBox(height: 15),
-                    Text(
-                      'Your AI Learning Companion',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 21,
-                        fontWeight: FontWeight.bold,
-                      ),
-                    ),
-                    SizedBox(height: 8),
-                    Text(
-                      'Explore concepts, solve doubts and '
-                      'discover new ways to learn.',
-                      style: TextStyle(
-                        color: Colors.white70,
-                        fontSize: 14,
-                      ),
-                    ),
-                    SizedBox(height: 15),
-                    Row(
-                      children: [
-                        Text(
-                          'Explore AI Tutor',
-                          style: TextStyle(
-                            color: Colors.white,
-                            fontWeight: FontWeight.bold,
-                          ),
-                        ),
-                        SizedBox(width: 8),
-                        Icon(
-                          Icons.arrow_forward,
-                          color: Colors.white,
-                          size: 18,
-                        ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-
-              const SizedBox(height: 28),
-
-              const Text(
-                'Your Learning Space',
-                style: TextStyle(
-                  fontSize: 21,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-
-              const SizedBox(height: 15),
-
-              GridView.count(
-                crossAxisCount: 2,
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                crossAxisSpacing: 14,
-                mainAxisSpacing: 14,
-                childAspectRatio: 1.12,
-                children: [
-                  const FeatureCard(
-                    title: 'My Subjects',
-                    subtitle: 'Subjects and chapters',
-                    icon: Icons.menu_book_rounded,
-                    color: Color(0xFF4388E8),
-                  ),
-                  const FeatureCard(
-                    title: 'AI Tutor',
-                    subtitle: 'Learn with intelligence',
-                    icon: Icons.psychology_alt_rounded,
-                    color: Color(0xFF9560D9),
-                  ),
-                  const FeatureCard(
-                    title: 'Revision Studio',
-                    subtitle: 'Remember more',
-                    icon: Icons.auto_stories_rounded,
-                    color: Color(0xFF16A68A),
-                  ),
-                  const FeatureCard(
-                    title: 'Practice Centre',
-                    subtitle: 'Quizzes and tests',
-                    icon: Icons.quiz_rounded,
-                    color: Color(0xFFE79A35),
-                  ),
-                  FeatureCard(
-                    title: 'AI Whiteboard',
-                    subtitle: 'Think visually',
-                    icon: Icons.draw_rounded,
-                    color: const Color(0xFFE16B91),
-                    onTap: () => _openWhiteboard(context),
-                  ),
-                  const FeatureCard(
-                    title: 'Focus Guardian',
-                    subtitle: 'Stay concentrated',
-                    icon: Icons.center_focus_strong,
-                    color: Color(0xFF6474D8),
-                  ),
-                ],
-              ),
-
-              const SizedBox(height: 25),
-
-              const Center(
-                child: Text(
-                  'Learn. Understand. Evolve.',
-                  style: TextStyle(
-                    color: Colors.black45,
-                    fontSize: 13,
-                    letterSpacing: 1,
-                  ),
-                ),
-              ),
-
-              const SizedBox(height: 20),
-            ],
-          ),
+      backgroundColor: const Color(0xFFF5F3FF),
+      appBar: AppBar(
+        title: const Text(
+          'AI Whiteboard',
+          style: TextStyle(fontWeight: FontWeight.bold),
         ),
+        backgroundColor: Colors.deepPurple,
+        foregroundColor: Colors.white,
+        actions: [
+          IconButton(
+            tooltip: 'Undo',
+            onPressed: _undo,
+            icon: const Icon(Icons.undo),
+          ),
+          IconButton(
+            tooltip: 'Redo',
+            onPressed: _redo,
+            icon: const Icon(Icons.redo),
+          ),
+          IconButton(
+            tooltip: 'Clear board',
+            onPressed: _clearBoard,
+            icon: const Icon(Icons.delete_outline),
+          ),
+        ],
       ),
-      bottomNavigationBar: NavigationBar(
-        selectedIndex: 0,
-        destinations: const [
-          NavigationDestination(
-            icon: Icon(Icons.home_outlined),
-            selectedIcon: Icon(Icons.home),
-            label: 'Home',
+      body: Column(
+        children: [
+          Container(
+            padding: const EdgeInsets.symmetric(
+              horizontal: 12,
+              vertical: 10,
+            ),
+            color: Colors.white,
+            child: Row(
+              children: [
+                IconButton(
+                  tooltip: 'Pen',
+                  onPressed: () {
+                    setState(() {
+                      _isEraser = false;
+                    });
+                  },
+                  icon: const Icon(Icons.edit),
+                  color: !_isEraser
+                      ? Colors.deepPurple
+                      : Colors.grey,
+                ),
+                IconButton(
+                  tooltip: 'Eraser',
+                  onPressed: () {
+                    setState(() {
+                      _isEraser = true;
+                    });
+                  },
+                  icon: const Icon(Icons.auto_fix_normal),
+                  color: _isEraser
+                      ? Colors.deepPurple
+                      : Colors.grey,
+                ),
+                const VerticalDivider(width: 20),
+                _colorButton(Colors.black),
+                _colorButton(Colors.red),
+                _colorButton(Colors.blue),
+                _colorButton(Colors.green),
+                const Spacer(),
+                IconButton(
+                  tooltip: 'AI Assistant',
+                  onPressed: () {
+                    ScaffoldMessenger.of(context).showSnackBar(
+                      const SnackBar(
+                        content: Text(
+                          'AI Whiteboard assistance will be connected next.',
+                        ),
+                      ),
+                    );
+                  },
+                  icon: const Icon(Icons.auto_awesome),
+                  color: Colors.deepPurple,
+                ),
+              ],
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.menu_book_outlined),
-            label: 'Learn',
+          Expanded(
+            child: Container(
+              margin: const EdgeInsets.all(12),
+              decoration: BoxDecoration(
+                color: Colors.white,
+                borderRadius: BorderRadius.circular(16),
+                border: Border.all(
+                  color: Colors.deepPurple.shade100,
+                ),
+              ),
+              child: ClipRRect(
+                borderRadius: BorderRadius.circular(16),
+                child: GestureDetector(
+                  behavior: HitTestBehavior.opaque,
+                  onPanStart: _startDrawing,
+                  onPanUpdate: _continueDrawing,
+                  onPanEnd: _finishDrawing,
+                  child: CustomPaint(
+                    painter: _WhiteboardPainter(
+                      strokes: _strokes,
+                      activeStroke: _activeStroke,
+                    ),
+                    child: const SizedBox.expand(),
+                  ),
+                ),
+              ),
+            ),
           ),
-          NavigationDestination(
-            icon: Icon(Icons.auto_awesome_outlined),
-            label: 'AI',
-          ),
-          NavigationDestination(
-            icon: Icon(Icons.bar_chart_outlined),
-            label: 'Progress',
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.touch_app,
+                  color: Colors.deepPurple,
+                ),
+                const SizedBox(width: 8),
+                const Expanded(
+                  child: Text(
+                    'Draw, write and organise your ideas.',
+                    style: TextStyle(color: Colors.black54),
+                  ),
+                ),
+                Text(
+                  _isEraser ? 'Eraser' : 'Pen',
+                  style: const TextStyle(
+                    fontWeight: FontWeight.bold,
+                    color: Colors.deepPurple,
+                  ),
+                ),
+              ],
+            ),
           ),
         ],
       ),
     );
   }
-}
 
-class FeatureCard extends StatelessWidget {
-  final String title;
-  final String subtitle;
-  final IconData icon;
-  final Color color;
-  final VoidCallback? onTap;
+  Widget _colorButton(Color color) {
+    final bool selected =
+        !_isEraser && _selectedColor == color;
 
-  const FeatureCard({
-    super.key,
-    required this.title,
-    required this.subtitle,
-    required this.icon,
-    required this.color,
-    this.onTap,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return InkWell(
-      onTap: onTap,
-      borderRadius: BorderRadius.circular(20),
+    return GestureDetector(
+      onTap: () => _selectColor(color),
       child: Container(
-        padding: const EdgeInsets.all(16),
+        margin: const EdgeInsets.symmetric(horizontal: 5),
+        width: 25,
+        height: 25,
         decoration: BoxDecoration(
-          color: Colors.white,
-          borderRadius: BorderRadius.circular(20),
+          color: color,
+          shape: BoxShape.circle,
           border: Border.all(
-            color: const Color(0xFFECEBF4),
+            color: selected
+                ? Colors.deepPurple
+                : Colors.grey.shade300,
+            width: selected ? 3 : 1,
           ),
-        ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Icon(
-              icon,
-              color: color,
-              size: 32,
-            ),
-            const SizedBox(height: 13),
-            Text(
-              title,
-              style: const TextStyle(
-                fontSize: 15,
-                fontWeight: FontWeight.bold,
-              ),
-            ),
-            const SizedBox(height: 5),
-            Text(
-              subtitle,
-              style: const TextStyle(
-                fontSize: 11,
-                color: Colors.black54,
-              ),
-            ),
-          ],
         ),
       ),
     );
+  }
+}
+
+class _Stroke {
+  final List<Offset> points;
+  final Color color;
+  final double width;
+
+  _Stroke({
+    required this.points,
+    required this.color,
+    required this.width,
+  });
+}
+
+class _WhiteboardPainter extends CustomPainter {
+  final List<_Stroke> strokes;
+  final _Stroke? activeStroke;
+
+  _WhiteboardPainter({
+    required this.strokes,
+    required this.activeStroke,
+  });
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    for (final stroke in strokes) {
+      _drawStroke(canvas, stroke);
+    }
+
+    if (activeStroke != null) {
+      _drawStroke(canvas, activeStroke!);
+    }
+  }
+
+  void _drawStroke(Canvas canvas, _Stroke stroke) {
+    final paint = Paint()
+      ..color = stroke.color
+      ..strokeWidth = stroke.width
+      ..strokeCap = StrokeCap.round
+      ..strokeJoin = StrokeJoin.round
+      ..style = PaintingStyle.stroke;
+
+    if (stroke.points.length == 1) {
+      canvas.drawCircle(
+        stroke.points.first,
+        stroke.width / 2,
+        paint..style = PaintingStyle.fill,
+      );
+      return;
+    }
+
+    final path = Path()
+      ..moveTo(
+        stroke.points.first.dx,
+        stroke.points.first.dy,
+      );
+
+    for (final point in stroke.points.skip(1)) {
+      path.lineTo(point.dx, point.dy);
+    }
+
+    canvas.drawPath(path, paint);
+  }
+
+  @override
+  bool shouldRepaint(covariant _WhiteboardPainter oldDelegate) {
+    return true;
   }
 }
